@@ -27,6 +27,11 @@ if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/archive_engine/core/CMakeLists.t
     "test_KlendArio: the submodules of src_KlendArio are not checked out in '${KLEND_SRC_DIR}'.\n"
     "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
 endif()
+if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/pe-holiday-calc/CMakeLists.txt")
+  message(FATAL_ERROR
+    "test_KlendArio: the submodule libs/firstparty/pe-holiday-calc (src_PeHolidayCalc) is not checked out in '${KLEND_SRC_DIR}'.\n"
+    "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
+endif()
 
 # The tests rely on assert(); they #undef NDEBUG themselves, but default to Debug like the original
 # (TestHelpers only registers tests in a Debug configuration).
@@ -45,13 +50,27 @@ include(CTest)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(TestHelpers)
 
-# pe-holiday-calc (submodule of src_KlendArio) brings its own 7 suites through the parent's CTest,
-# as in the original; src_KlendArio only enables them when this variable is set.
-set(PE_HOLIDAY_BUILD_TESTS ${KLEND_BUILD_TESTS} CACHE BOOL "" FORCE)
+# The 7 suites of pe-holiday-calc live in the sibling repository test_PeHolidayCalc; they are registered
+# below (after the application is added) with the same names as in the original.
+set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_PeHolidayCalc" CACHE PATH
+    "Path of the pe-holiday-calc tests repository (test_PeHolidayCalc)")
+get_filename_component(PEH_TEST_DIR "${PEH_TEST_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 
 # The application is built as a subproject. Its build tree sits in <build>/klend_src.
 set(KLEND_SRC_BIN "${CMAKE_CURRENT_BINARY_DIR}/klend_src")
 add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
+
+# The 7 suites of pe-holiday-calc (date_test, easter_test, holiday_test, registry_test, custom_provider_test,
+# pe_test, pe_official_calendar_test); the library targets exist now, CTest is included.
+if(KLEND_BUILD_TESTS)
+  if(NOT EXISTS "${PEH_TEST_DIR}/tests/peh_tests.cmake")
+    message(FATAL_ERROR
+      "test_KlendArio: test_PeHolidayCalc was not found at '${PEH_TEST_DIR}'.\n"
+      "Clone it next to test_KlendArio, or pass -DPEH_TEST_DIR=/path/to/test_PeHolidayCalc\n"
+      "(it holds the 7 pe-holiday-calc suites), or configure with -DKLEND_BUILD_TESTS=OFF.")
+  endif()
+  include("${PEH_TEST_DIR}/tests/peh_tests.cmake")
+endif()
 
 # Version string handed to the CLI test (project(klend_ario VERSION x) of the application).
 file(STRINGS "${KLEND_SRC_DIR}/CMakeLists.txt" _klend_proj REGEX "^project\\(klend_ario VERSION")
