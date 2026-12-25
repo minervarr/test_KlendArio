@@ -1,35 +1,35 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# test_KlendArio: every assert-based test of Klend-ario, plus the gui dev tools (klend_ario_capture,
+# test-klendario: every assert-based test of Klend-ario, plus the gui dev tools (klend_ario_capture,
 # klend_ario_edit_bench) and the python demos / build-tool tests.
-# The application lives in a SIBLING repository (src_KlendArio); the documentation in doc_KlendArio.
+# The application lives in a SIBLING repository (src-klendario); the documentation in doc-klendario.
 # Nothing is nested; override the paths with the cache variables below.
 #
-#   cmake -S test_KlendArio -B build -G Ninja && cmake --build build && ctest --test-dir build
+#   cmake -S test-klendario -B build -G Ninja && cmake --build build && ctest --test-dir build
 #   (add -DKLEND_BUILD_GUI=ON to also build the window, klend_ario_capture and klend_ario_edit_bench;
 #    it needs the Vulkan SDK, slangc and the Wayland/xkb development packages)
 cmake_minimum_required(VERSION 3.22.1)
 project(klend_ario_tests LANGUAGES C CXX)
 
-set(KLEND_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_KlendArio" CACHE PATH
-    "Path of the Klend-ario application repository (src_KlendArio)")
-set(KLEND_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_KlendArio" CACHE PATH
-    "Path of the Klend-ario documentation repository (doc_KlendArio); informational only")
+set(KLEND_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-klendario" CACHE PATH
+    "Path of the Klend-ario application repository (src-klendario)")
+set(KLEND_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-klendario" CACHE PATH
+    "Path of the Klend-ario documentation repository (doc-klendario); informational only")
 
 get_filename_component(KLEND_SRC_DIR "${KLEND_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${KLEND_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${KLEND_SRC_DIR}/core/include/klend_ario")
   message(FATAL_ERROR
-    "test_KlendArio: the application (src_KlendArio) was not found at '${KLEND_SRC_DIR}'.\n"
-    "Clone/place src_KlendArio next to test_KlendArio, or pass -DKLEND_SRC_DIR=/path/to/src_KlendArio.\n"
-    "(src_KlendArio needs its submodules: git submodule update --init --recursive)")
+    "test-klendario: the application (src-klendario) was not found at '${KLEND_SRC_DIR}'.\n"
+    "Clone/place src-klendario next to test-klendario, or pass -DKLEND_SRC_DIR=/path/to/src-klendario.\n"
+    "(src-klendario needs its submodules: git submodule update --init --recursive)")
 endif()
 if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/archive_engine/core/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_KlendArio: the submodules of src_KlendArio are not checked out in '${KLEND_SRC_DIR}'.\n"
+    "test-klendario: the submodules of src-klendario are not checked out in '${KLEND_SRC_DIR}'.\n"
     "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
 endif()
 if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/pe-holiday-calc/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_KlendArio: libs/firstparty/pe-holiday-calc is missing in '${KLEND_SRC_DIR}'.\n"
+    "test-klendario: libs/firstparty/pe-holiday-calc is missing in '${KLEND_SRC_DIR}'.\n"
     "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
 endif()
 
@@ -65,7 +65,7 @@ add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
 if(KLEND_BUILD_TESTS)
   if(NOT EXISTS "${PEH_TEST_DIR}/tests/peh_tests.cmake")
     message(FATAL_ERROR
-      "test_KlendArio: the pe-holiday-calc suites were not found at '${PEH_TEST_DIR}'.\n"
+      "test-klendario: the pe-holiday-calc suites were not found at '${PEH_TEST_DIR}'.\n"
       "Pass -DPEH_TEST_DIR=<dir>, or configure with -DKLEND_BUILD_TESTS=OFF.")
   endif()
   include("${PEH_TEST_DIR}/tests/peh_tests.cmake")
