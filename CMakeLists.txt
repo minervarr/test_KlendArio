@@ -29,7 +29,7 @@ if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/archive_engine/core/CMakeLists.t
 endif()
 if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/pe-holiday-calc/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_KlendArio: the submodule libs/firstparty/pe-holiday-calc (src_PeHolidayCalc) is not checked out in '${KLEND_SRC_DIR}'.\n"
+    "test_KlendArio: libs/firstparty/pe-holiday-calc is missing in '${KLEND_SRC_DIR}'.\n"
     "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
 endif()
 
@@ -50,10 +50,10 @@ include(CTest)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(TestHelpers)
 
-# The 7 suites of pe-holiday-calc live in the sibling repository test_PeHolidayCalc; they are registered
+# The 7 suites of pe-holiday-calc live in pe_holiday/; they are registered
 # below (after the application is added) with the same names as in the original.
-set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_PeHolidayCalc" CACHE PATH
-    "Path of the pe-holiday-calc tests repository (test_PeHolidayCalc)")
+set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pe_holiday" CACHE PATH
+    "Path of the pe-holiday-calc tests (inside this repository)")
 get_filename_component(PEH_TEST_DIR "${PEH_TEST_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 
 # The application is built as a subproject. Its build tree sits in <build>/klend_src.
@@ -65,9 +65,8 @@ add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
 if(KLEND_BUILD_TESTS)
   if(NOT EXISTS "${PEH_TEST_DIR}/tests/peh_tests.cmake")
     message(FATAL_ERROR
-      "test_KlendArio: test_PeHolidayCalc was not found at '${PEH_TEST_DIR}'.\n"
-      "Clone it next to test_KlendArio, or pass -DPEH_TEST_DIR=/path/to/test_PeHolidayCalc\n"
-      "(it holds the 7 pe-holiday-calc suites), or configure with -DKLEND_BUILD_TESTS=OFF.")
+      "test_KlendArio: the pe-holiday-calc suites were not found at '${PEH_TEST_DIR}'.\n"
+      "Pass -DPEH_TEST_DIR=<dir>, or configure with -DKLEND_BUILD_TESTS=OFF.")
   endif()
   include("${PEH_TEST_DIR}/tests/peh_tests.cmake")
 endif()
