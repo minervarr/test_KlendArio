@@ -16,13 +16,13 @@ set(KLEND_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_Klendario" CACHE PATH
     "Path of the Klend-ario documentation repository (doc_Klendario); informational only")
 
 get_filename_component(KLEND_SRC_DIR "${KLEND_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${KLEND_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${KLEND_SRC_DIR}/core/include/klend_ario")
+if(NOT EXISTS "${KLEND_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${KLEND_SRC_DIR}/include/klend_ario")
   message(FATAL_ERROR
     "test_Klendario: the application (src_Klendario) was not found at '${KLEND_SRC_DIR}'.\n"
     "Clone/place src_Klendario next to test_Klendario, or pass -DKLEND_SRC_DIR=/path/to/src_Klendario.\n"
     "(src_Klendario needs its submodules: git submodule update --init --recursive)")
 endif()
-if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/archive_engine/core/CMakeLists.txt")
+if(NOT EXISTS "${KLEND_SRC_DIR}/libs/firstparty/src_ArchiveEngine/CMakeLists.txt")
   message(FATAL_ERROR
     "test_Klendario: the submodules of src_Klendario are not checked out in '${KLEND_SRC_DIR}'.\n"
     "Run: git -C ${KLEND_SRC_DIR} submodule update --init --recursive")
@@ -75,15 +75,20 @@ endif()
 file(STRINGS "${KLEND_SRC_DIR}/CMakeLists.txt" _klend_proj REGEX "^project\\(klend_ario VERSION")
 string(REGEX REPLACE ".*VERSION ([0-9.]+).*" "\\1" KLEND_ARIO_VERSION_STR "${_klend_proj}")
 
-set(CORE  "${KLEND_SRC_DIR}/core")
-set(CLI   "${KLEND_SRC_DIR}/cli")
+set(CORE  "${KLEND_SRC_DIR}")
 set(GUI   "${KLEND_SRC_DIR}/gui")
-set(MCP   "${KLEND_SRC_DIR}/mcp")
 set(ALARM "${KLEND_SRC_DIR}/alarm")
-set(CORE_GEN "${KLEND_SRC_BIN}/core/generated")
+set(CORE_GEN "${KLEND_SRC_BIN}/generated")
 set(T "${CMAKE_CURRENT_SOURCE_DIR}")
+# Developer front ends (moved here from src_Klendario): the klend_ario CLI and the local MCP server.
+set(CLI   "${T}/cli")
+set(MCP   "${T}/mcp")
+set(KLEND_ARIO_VERSION "${KLEND_ARIO_VERSION_STR}")
+add_subdirectory(cli)
+add_subdirectory(mcp)
 
 # ============================== core ==============================
+# (core sources are at the root of src_Klendario: ${CORE}/src and ${CORE}/include)
 klend_ario_add_test(event_test
     SOURCES  ${T}/core/tests/event_test.cc ${CORE}/src/event.cc
     INCLUDES ${CORE}/include)
