@@ -56,6 +56,17 @@ set(PEH_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pe_holiday" CACHE PATH
     "Path of the pe-holiday-calc tests (inside this repository)")
 get_filename_component(PEH_TEST_DIR "${PEH_TEST_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 
+# Developer defaults for the window half (KLEND_BUILD_GUI=ON): the Wayland glue is a working copy kept in
+# test_VkCanvasLbLaw (src_Klendario never contains it) and so is the headless capture runner.
+set(KLEND_GLUE_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VkCanvasLbLaw/glue/linux" CACHE PATH
+    "Linux Wayland glue dir handed to src_Klendario (vk_canvas_wayland, app_shell_wayland)")
+set(KLEND_CAPTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VkCanvasLbLaw/capture" CACHE PATH
+    "vk_canvas_capture (headless screenshot runner) of test_VkCanvasLbLaw")
+
+# app_shell's min-text-size generator lives in test_VulkanFontEngine (needs its FreeType submodule).
+set(FONT_ENGINE_TEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../test_VulkanFontEngine" CACHE PATH
+    "test_VulkanFontEngine checkout (tools/min_text_size)")
+
 # The application is built as a subproject. Its build tree sits in <build>/klend_src.
 set(KLEND_SRC_BIN "${CMAKE_CURRENT_BINARY_DIR}/klend_src")
 add_subdirectory("${KLEND_SRC_DIR}" "${KLEND_SRC_BIN}")
@@ -243,6 +254,7 @@ klend_ario_add_test(engine_test
 # klend_ario_edit_bench times the edit path (wall clock, so never a pass/fail test).
 # They sit next to klend_ario_gui because they look for assets/ and fonts/ beside the executable.
 if(KLEND_BUILD_GUI AND TARGET klend_ario_gui)
+    add_subdirectory("${KLEND_CAPTURE_DIR}" "${CMAKE_BINARY_DIR}/vk_canvas_capture_build")
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
         add_executable(klend_ario_capture ${T}/gui/tools/capture_main.cc ${GUI}/src/scene_render.cc)
         target_include_directories(klend_ario_capture PRIVATE ${CMAKE_BINARY_DIR}/generated)
